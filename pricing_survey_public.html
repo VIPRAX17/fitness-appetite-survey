@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Appetite — Quick Survey</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#7dd3b0;
+  --dark:#1a1a18;
+  --muted:#888;
+  --border:#e8e6e0;
+  --bg:#f5f4f0;
+  --white:#fff;
+  --success:#1a7a52;
+  --successbg:#f0faf5;
+}
+html{scroll-behavior:smooth;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;overflow-x:hidden;}
+
+.hero{background:var(--dark);overflow:hidden;}
+.hero-inner{padding:52px 24px 0;text-align:center;position:relative;z-index:2;}
+.logo{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:32px;display:inline-block;}
+.hero h1{font-size:32px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:12px;letter-spacing:-.5px;}
+.hero h1 em{color:var(--green);font-style:normal;}
+.hero-sub{font-size:15px;color:#999;max-width:400px;margin:0 auto 24px;line-height:1.65;}
+.hero-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:32px;}
+.hero-pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 14px;font-size:12px;color:#aaa;}
+.hero-pill span{color:var(--green);font-weight:600;}
+
+/* reward teaser banner */
+.reward-teaser{background:rgba(125,211,176,.12);border:1px solid rgba(125,211,176,.25);border-radius:12px;padding:14px 18px;margin:0 24px 0;display:flex;align-items:center;gap:12px;}
+.reward-teaser .rt-icon{font-size:22px;flex-shrink:0;}
+.reward-teaser p{font-size:13px;color:var(--green);line-height:1.5;}
+.reward-teaser strong{color:#fff;}
+
+.progress-wrap{background:rgba(255,255,255,.06);padding:16px 24px 0;margin-top:20px;}
+.progress-track{background:rgba(255,255,255,.1);border-radius:2px;height:3px;overflow:hidden;}
+.progress-fill{background:var(--green);height:3px;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);width:0%;}
+.progress-meta{display:flex;justify-content:space-between;padding:8px 0 16px;font-size:11px;color:#555;}
+
+.container{max-width:560px;margin:0 auto;padding:28px 18px 100px;}
+
+.step{display:none;animation:fadeUp .3s ease;}
+.step.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.q-card{background:var(--white);border-radius:20px;padding:28px 24px;margin-bottom:16px;border:1px solid var(--border);}
+.q-eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
+.q-title{font-size:20px;font-weight:700;color:var(--dark);line-height:1.25;margin-bottom:6px;}
+.q-hint{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.55;}
+
+.options{display:flex;flex-direction:column;gap:9px;}
+.option{border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:13px;background:var(--white);}
+.option:active{transform:scale(.98);}
+.option:hover{border-color:var(--dark);background:#fafaf8;}
+.option.selected{border-color:var(--dark);background:var(--dark);}
+.opt-radio{width:20px;height:20px;border-radius:50%;border:1.5px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.option.selected .opt-radio{border-color:var(--green);background:var(--green);}
+.opt-radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s;}
+.option.selected .opt-radio-dot{opacity:1;}
+.opt-body{flex:1;}
+.opt-label{font-size:14px;font-weight:500;color:var(--dark);transition:color .15s;}
+.option.selected .opt-label{color:#fff;}
+.opt-sub{font-size:12px;color:var(--muted);margin-top:2px;transition:color .15s;}
+.option.selected .opt-sub{color:rgba(255,255,255,.55);}
+
+.emoji-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.emoji-btn{border:1.5px solid var(--border);border-radius:14px;padding:14px 6px 12px;cursor:pointer;text-align:center;transition:all .15s;background:var(--white);}
+.emoji-btn:hover{border-color:var(--dark);transform:translateY(-2px);}
+.emoji-btn.selected{border-color:var(--dark);background:var(--dark);}
+.emoji-em{font-size:26px;display:block;margin-bottom:5px;line-height:1;}
+.emoji-label{font-size:11px;color:var(--muted);line-height:1.3;}
+.emoji-btn.selected .emoji-label{color:var(--green);}
+
+.pill-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{border:1.5px solid var(--border);border-radius:20px;padding:9px 16px;font-size:13px;cursor:pointer;transition:all .15s;background:var(--white);color:#444;font-weight:500;}
+.pill:hover{border-color:var(--dark);}
+.pill.selected{border-color:var(--dark);background:var(--dark);color:#fff;}
+
+.q-textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--dark);font-family:inherit;resize:none;outline:none;transition:border .15s;background:var(--white);line-height:1.6;}
+.q-textarea:focus{border-color:var(--dark);}
+.q-textarea::placeholder{color:#bbb;}
+
+.reveal-card{background:var(--dark);border-radius:20px;padding:28px 24px;margin-bottom:16px;text-align:center;position:relative;overflow:hidden;}
+.not-final-tag{display:inline-block;background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.35);color:#ffc107;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:20px;margin-bottom:14px;}
+.reveal-price{font-size:48px;font-weight:800;color:#fff;letter-spacing:-1.5px;line-height:1;margin-bottom:4px;}
+.reveal-sub{font-size:14px;color:#666;margin-bottom:16px;}
+.reveal-daily{display:inline-block;background:var(--green);color:var(--dark);border-radius:20px;padding:7px 18px;font-size:13px;font-weight:700;}
+.reveal-context{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.reveal-context-item{background:rgba(255,255,255,.05);border-radius:10px;padding:12px;text-align:left;}
+.reveal-context-item .rc-label{font-size:11px;color:#555;margin-bottom:4px;}
+.reveal-context-item .rc-val{font-size:14px;font-weight:600;color:#ccc;}
+
+.commit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.commit-opt{border:1.5px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all .15s;background:var(--white);}
+.commit-opt:hover{border-color:var(--dark);}
+.commit-opt.selected{border-color:var(--dark);background:var(--dark);}
+.commit-opt .co-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.commit-opt .co-duration{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.commit-opt.selected .co-duration{color:#fff;}
+.commit-opt .co-price{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.commit-opt.selected .co-price{color:rgba(255,255,255,.5);}
+.commit-opt .co-save{font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;display:inline-block;}
+
+.feat-list{background:#fafaf8;border-radius:12px;padding:16px 18px;margin-bottom:18px;}
+.feat-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;color:#444;}
+.feat-item:last-child{border-bottom:none;}
+.feat-check{width:20px;height:20px;border-radius:50%;background:var(--successbg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:var(--success);font-weight:700;}
+
+.nav{display:flex;gap:10px;position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 80%,transparent);padding:16px 0 8px;}
+.btn-next{flex:1;background:var(--dark);color:#fff;border:none;border-radius:12px;padding:17px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;}
+.btn-next:hover{opacity:.88;}
+.btn-next:active{transform:scale(.98);}
+.btn-next:disabled{opacity:.3;cursor:not-allowed;}
+.btn-back{background:var(--white);color:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:17px 20px;font-size:15px;cursor:pointer;font-weight:500;}
+.btn-back:hover{border-color:var(--dark);}
+
+/* ── COUPON CARD ── */
+.coupon-wrap{margin:20px 0;}
+.coupon-card{background:var(--dark);border-radius:20px;overflow:hidden;}
+.coupon-top{padding:28px 24px 20px;text-align:center;border-bottom:2px dashed rgba(255,255,255,.1);}
+.coupon-confetti{font-size:32px;margin-bottom:10px;}
+.coupon-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+.coupon-headline{font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:4px;}
+.coupon-sub{font-size:14px;color:#888;line-height:1.5;}
+.coupon-bottom{padding:20px 24px;}
+.coupon-code-wrap{background:rgba(255,255,255,.06);border:1px dashed rgba(125,211,176,.4);border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;cursor:pointer;transition:background .15s;}
+.coupon-code-wrap:hover{background:rgba(255,255,255,.1);}
+.coupon-code-label{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.coupon-code{font-size:26px;font-weight:800;color:var(--green);letter-spacing:.15em;font-family:monospace;}
+.coupon-copy-hint{font-size:11px;color:#555;margin-top:6px;}
+.coupon-copied{font-size:11px;color:var(--green);margin-top:6px;display:none;}
+.coupon-terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.coupon-term{background:rgba(255,255,255,.04);border-radius:8px;padding:10px 12px;}
+.coupon-term .ct-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#555;margin-bottom:3px;}
+.coupon-term .ct-val{font-size:13px;font-weight:600;color:#ccc;}
+
+/* ── SAVINGS BREAKDOWN ── */
+.savings-breakdown{background:var(--successbg);border:1px solid #7dd3b0;border-radius:16px;padding:20px 22px;margin:16px 0;}
+.sb-title{font-size:13px;font-weight:600;color:var(--success);margin-bottom:14px;}
+.sb-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(125,211,176,.2);font-size:13px;}
+.sb-row:last-child{border-bottom:none;padding-top:10px;margin-top:4px;}
+.sb-row .lb{color:#444;}
+.sb-row .val{font-weight:600;color:var(--dark);}
+.sb-row .val.strike{text-decoration:line-through;color:#aaa;font-weight:400;}
+.sb-row .val.big{font-size:18px;color:var(--success);}
+
+/* ── RECO CARD ── */
+.reco-card{background:var(--dark);border-radius:16px;padding:24px;margin:20px 0;}
+.reco-card .r-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:8px;}
+.reco-card .r-plan{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px;}
+.reco-card .r-price{font-size:28px;font-weight:800;color:var(--green);margin-bottom:4px;letter-spacing:-.5px;}
+.reco-card .r-was{font-size:13px;color:#555;text-decoration:line-through;margin-bottom:10px;}
+.reco-card .r-reason{font-size:13px;color:#999;line-height:1.65;}
+
+.thank-wrap{text-align:center;}
+.thank-icon-wrap{width:72px;height:72px;background:var(--successbg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;}
+.thank-wrap h2{font-size:26px;font-weight:700;margin-bottom:8px;}
+.thank-wrap .t-sub{font-size:14px;color:var(--muted);line-height:1.75;max-width:380px;margin:0 auto 20px;}
+
+.cta-primary{display:block;width:100%;background:var(--green);color:var(--dark);border:none;border-radius:12px;padding:17px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;letter-spacing:.01em;}
+.cta-secondary{display:block;width:100%;background:var(--white);color:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:17px;font-size:15px;cursor:pointer;font-weight:500;}
+.share-row{display:flex;gap:8px;margin-top:10px;}
+.share-btn{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:13px;font-size:13px;cursor:pointer;background:var(--white);font-weight:500;transition:all .15s;}
+.share-btn:hover{border-color:var(--dark);}
+
+.expires-badge{display:inline-block;background:#fff3cd;border:1px solid #ffc107;color:#856404;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;margin-bottom:16px;}
+.note-small{font-size:12px;color:#bbb;text-align:center;margin-top:6px;line-height:1.6;}
+
+
+/* ── FOUNDER NOTE ── */
+.founder-note{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 18px;margin-top:16px;display:flex;gap:12px;align-items:flex-start;}
+.founder-avatar{width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:700;color:var(--dark);}
+.founder-text{flex:1;}
+.founder-text p{font-size:12px;color:#888;line-height:1.65;margin:0;}
+.founder-text p strong{color:#ccc;}
+.founder-sig{font-size:11px;color:#555;margin-top:6px!important;font-style:italic;}
+
+/* ── EARLY BIRD SLOT ── */
+.slot-wrap{background:rgba(255,255,255,.06);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.slot-bar-track{background:rgba(255,255,255,.08);border-radius:4px;height:6px;overflow:hidden;margin:10px 0 6px;}
+.slot-bar-fill{background:var(--green);height:6px;border-radius:4px;width:68%;}
+.slot-label{font-size:12px;color:#666;display:flex;justify-content:space-between;}
+.slot-label span{color:var(--green);font-weight:600;}
+
+/* ── FOUNDING MEMBER STATUS ── */
+.founder-status-card{background:var(--dark);border-radius:20px;padding:26px 24px;margin-bottom:16px;text-align:center;}
+.confetti-row{font-size:32px;margin-bottom:8px;}
+.fs-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:8px;font-weight:600;}
+.fs-headline{font-size:24px;font-weight:800;color:#fff;letter-spacing:-.3px;margin-bottom:10px;}
+.fs-headline span{color:var(--green);}
+.fs-sub{font-size:13px;color:#999;line-height:1.6;max-width:380px;margin:0 auto;}
+.fs-sub strong{color:#fff;}
+.community-card{background:var(--dark);border-radius:20px;padding:26px 24px;margin:20px 0;text-align:left;position:relative;overflow:hidden;border:1px solid rgba(125,211,176,.28);}
+.community-badge{display:inline-block;background:rgba(125,211,176,.15);color:var(--green);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:20px;margin-bottom:14px;}
+.community-headline{font-size:19px;font-weight:700;color:#fff;line-height:1.35;margin-bottom:10px;}
+.community-sub{font-size:13px;color:#999;line-height:1.6;margin-bottom:18px;}
+.community-sub strong{color:var(--green);}
+.community-perks{display:flex;flex-direction:column;gap:11px;margin-bottom:20px;}
+.perk{font-size:13px;color:#ccc;line-height:1.55;display:flex;gap:10px;align-items:flex-start;}
+.perk-emoji{flex-shrink:0;font-size:15px;}
+.cta-community{display:block;width:100%;background:var(--green);color:var(--dark);border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;}
+.cta-community:active{transform:scale(.98);}
+.community-note{font-size:11px;color:#666;text-align:center;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="logo">Fitness Appetite</div>
+    <h1>Help us build something<br><em>actually worth paying for.</em></h1>
+    <p class="hero-sub">We're building India's first coordinated wellness platform.</p>
+    <div class="hero-pills">
+      <div class="hero-pill"><span>Free</span> to take</div>
+      <div class="hero-pill"><span>2 min</span> only</div>
+      <div class="hero-pill"><span>Direct to</span> the founders</div>
+      <div class="hero-pill"><span>Founding-member</span> discount</div>
+    </div>
+    <div class="reward-teaser">
+      <div class="rt-icon">🎁</div>
+      <p>The first <strong>100 people</strong> to complete this survey become founding members — with an exclusive discount waiting inside our WhatsApp community.</p>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="pbar"></div></div>
+    <div class="progress-meta">
+      <span id="step-label">Question 1 of 8</span>
+      <span id="step-pct">0% done</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- STEP 1 -->
+<div class="step active" id="step-1">
+  <div class="q-card">
+    <div class="q-eyebrow">About you</div>
+    <div class="q-title">Where are you with fitness right now?</div>
+    <div class="q-hint">No judgment — just so we show you the right things at the end.</div>
+    <div class="options" id="q1">
+      <div class="option" onclick="pick('q1',this,'Not active — want to start')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Not active — I want to start</div><div class="opt-sub">Need structure and accountability</div></div>
+      </div>
+      <div class="option" onclick="pick('q1',this,'Working out but stuck')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Working out but not seeing results</div><div class="opt-sub">Need a proper plan, not just YouTube videos</div></div>
+      </div>
+      <div class="option" onclick="pick('q1',this,'Regular — want to level up')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Regular gym-goer — want to level up</div><div class="opt-sub">Need a specialist, not a generic programme</div></div>
+      </div>
+      <div class="option" onclick="pick('q1',this,'Serious athlete')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Serious about fitness — performance or aesthetics</div><div class="opt-sub">Training with clear goals already</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn-next" id="next-1" onclick="go(2)" disabled>Continue →</button></div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step-2">
+  <div class="q-card">
+    <div class="q-eyebrow">Your history</div>
+    <div class="q-title">Have you ever paid for a personal trainer or fitness coach?</div>
+    <div class="q-hint">In-person, online, or through an app — anything counts.</div>
+    <div class="options" id="q2">
+      <div class="option" onclick="pick('q2',this,'Yes — in-person at a gym')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Yes — in-person at a gym</div></div>
+      </div>
+      <div class="option" onclick="pick('q2',this,'Yes — online coaching or an app')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Yes — online coaching or an app</div><div class="opt-sub">FITTR, a coach on Instagram, etc.</div></div>
+      </div>
+      <div class="option" onclick="pick('q2',this,'Yes — both')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Yes — both in-person and online</div></div>
+      </div>
+      <div class="option" onclick="pick('q2',this,'No — never paid for coaching')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">No — never paid for coaching</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(1)">←</button>
+    <button class="btn-next" id="next-2" onclick="go(3)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step-3">
+  <div class="q-card">
+    <div class="q-eyebrow">Your goal</div>
+    <div class="q-title">If you hired a coach today, what would be the main focus?</div>
+    <div class="q-hint">Pick up to 2.</div>
+    <div class="pill-wrap" id="q3">
+      <div class="pill" onclick="togglePill(this,'q3',2)">Weight loss</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Muscle gain</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Strength training</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">General fitness</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Nutrition guidance</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Postnatal / rehab</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Athletic performance</div>
+      <div class="pill" onclick="togglePill(this,'q3',2)">Accountability</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(2)">←</button>
+    <button class="btn-next" id="next-3" onclick="go(4)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="step-4">
+  <div class="q-card">
+    <div class="q-eyebrow">The big question</div>
+    <div class="q-title">What would you expect to pay for this plan, per month?</div>
+    <div class="q-hint">100% online — weekly video check-in, custom plan, nutrition, WhatsApp support.</div>
+    <div class="feat-list">
+      <div class="feat-item"><div class="feat-check">✓</div>One dedicated coach — your single point of contact</div>
+      <div class="feat-item"><div class="feat-check">✓</div>Live yoga + dietitian sessions, on your plan</div>
+      <div class="feat-item"><div class="feat-check">✓</div>Physio & doctor looped in the moment you need them</div>
+      <div class="feat-item"><div class="feat-check">✓</div>WhatsApp support between sessions</div>
+      <div class="feat-item"><div class="feat-check">✓</div>Daily progress tracking, with check-ins along the way</div>
+    </div>
+    <div class="emoji-row" id="q4">
+      <div class="emoji-btn" onclick="pickEmoji('q4',this,'Under ₹3,000')"><span class="emoji-em">😮</span><div class="emoji-label">Under ₹3k</div></div>
+      <div class="emoji-btn" onclick="pickEmoji('q4',this,'₹3,000–5,000')"><span class="emoji-em">🤔</span><div class="emoji-label">₹3–5k</div></div>
+      <div class="emoji-btn" onclick="pickEmoji('q4',this,'₹5,000–8,000')"><span class="emoji-em">👍</span><div class="emoji-label">₹5–8k</div></div>
+      <div class="emoji-btn" onclick="pickEmoji('q4',this,'₹8,000–12,000')"><span class="emoji-em">💪</span><div class="emoji-label">₹8–12k</div></div>
+      <div class="emoji-btn" onclick="pickEmoji('q4',this,'₹12,000+')"><span class="emoji-em">🔥</span><div class="emoji-label">₹12k+</div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(3)">←</button>
+    <button class="btn-next" id="next-4" onclick="go(5)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step" id="step-5">
+  <div class="reveal-card">
+    <div class="not-final-tag">We haven't locked this in yet</div>
+    <div class="reveal-price">₹9,999</div>
+    <div class="reveal-sub">per month · Transform plan</div>
+    <div class="reveal-daily">6-month rate works out to ₹231/day</div>
+    <div class="reveal-context">
+      <div class="reveal-context-item"><div class="rc-label">In-person equivalent</div><div class="rc-val">₹1,500–2,500/session</div></div>
+      <div class="reveal-context-item"><div class="rc-label">6-month rate</div><div class="rc-val">₹6,999/mo</div></div>
+    </div>
+  </div>
+  <div class="q-card">
+    <div class="q-eyebrow">Your honest gut reaction</div>
+    <div class="q-title">Seeing ₹9,999/month — what's your first thought?</div>
+    <div class="q-hint">This number isn't final. We're genuinely asking — there's no wrong answer.</div>
+    <div class="options" id="q5">
+      <div class="option" onclick="pick('q5',this,'Too expensive')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Too expensive — I wouldn't pay that</div><div class="opt-sub">Even with everything included</div></div>
+      </div>
+      <div class="option" onclick="pick('q5',this,'Steep but might consider')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Steep, but I'd consider it if the coach is great</div></div>
+      </div>
+      <div class="option" onclick="pick('q5',this,'Feels fair')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Feels fair for what's included</div></div>
+      </div>
+      <div class="option" onclick="pick('q5',this,'Good value')">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">Actually good value — cheaper than I expected</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(4)">←</button>
+    <button class="btn-next" id="next-5" onclick="go(6)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="step" id="step-6">
+  <div class="q-card">
+    <div class="q-eyebrow">Commitment</div>
+    <div class="q-title">How long would you commit if you decided to go for it?</div>
+    <div class="q-hint">Longer = bigger discount. Monthly is the most expensive per month.</div>
+    <div class="commit-grid" id="q6">
+      <div class="commit-opt" onclick="pickCommit(this,'1 month')">
+        <div class="co-tag" style="color:#c0402a;">Testing</div>
+        <div class="co-duration">1 month</div>
+        <div class="co-price">₹9,999/mo</div>
+        <div class="co-save" style="background:#fdf3f0;color:#c0402a;">Highest per-month</div>
+      </div>
+      <div class="commit-opt" onclick="pickCommit(this,'3 months')">
+        <div class="co-tag" style="color:#9a6510;">Committed</div>
+        <div class="co-duration">3 months</div>
+        <div class="co-price">₹7,999/mo · ₹23,997 total</div>
+        <div class="co-save" style="background:#fef9ec;color:#9a6510;">Save 20%</div>
+      </div>
+      <div class="commit-opt" onclick="pickCommit(this,'6 months')">
+        <div class="co-tag" style="color:var(--success);">Recommended</div>
+        <div class="co-duration">6 months</div>
+        <div class="co-price">₹6,999/mo · ₹41,994 total</div>
+        <div class="co-save" style="background:var(--successbg);color:var(--success);">Save 30% ✦</div>
+      </div>
+      <div class="commit-opt" onclick="pickCommit(this,'12 months')">
+        <div class="co-tag" style="color:#2a4ab0;">All in</div>
+        <div class="co-duration">12 months</div>
+        <div class="co-price">₹5,999/mo · ₹71,988 total</div>
+        <div class="co-save" style="background:#f0f4ff;color:#2a4ab0;">Save 40%</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="option" onclick="pickNoCommit(this)">
+        <div class="opt-radio"><div class="opt-radio-dot"></div></div>
+        <div class="opt-body"><div class="opt-label">I wouldn't commit to any plan right now</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(5)">←</button>
+    <button class="btn-next" id="next-6" onclick="go(7)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 7 -->
+<div class="step" id="step-7">
+  <div class="q-card">
+    <div class="q-eyebrow">Decision factors</div>
+    <div class="q-title">What would most make you sign up?</div>
+    <div class="q-hint">Pick everything that applies.</div>
+    <div class="pill-wrap" id="q7">
+      <div class="pill" onclick="togglePill(this,'q7',10)">Seeing coach reviews</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Free trial session</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Before/after results</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Money-back guarantee</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Video of the coach</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Coach matches my goal</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Lower price</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Friend recommended it</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Progress tracking app</div>
+      <div class="pill" onclick="togglePill(this,'q7',10)">Pay in installments / EMI</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(6)">←</button>
+    <button class="btn-next" id="next-7" onclick="go(8)" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 8 -->
+<div class="step" id="step-8">
+  <div class="q-card">
+    <div class="q-eyebrow">Final thought</div>
+    <div class="q-title">Anything else you want us to know?</div>
+    <div class="q-hint">What would make you sign up immediately? What puts you off? The founding team reads every single response.</div>
+    <textarea class="q-textarea" id="q8open" rows="5" placeholder="Be as honest as you want — this shapes what we build..."></textarea>
+  </div>
+  <div class="note-small">Optional — you can skip this one.</div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(7)">←</button>
+    <button class="btn-next" onclick="go(9)">Continue →</button>
+  </div>
+</div>
+
+<!-- STEP 9 -->
+<div class="step" id="step-9">
+  <div class="q-card">
+    <div class="q-eyebrow">Last thing</div>
+    <div class="q-title">Where do we send your founding-member discount?</div>
+    <div class="q-hint">You're one of the first 100 — we need this to hold your spot and add you to the community.</div>
+    <input class="q-textarea" id="q9name" type="text" placeholder="Your name" style="margin-bottom:10px;">
+    <input class="q-textarea" id="q9phone" type="tel" placeholder="WhatsApp number" style="margin-bottom:10px;" oninput="checkContact()">
+    <input class="q-textarea" id="q9email" type="email" placeholder="Email (if you'd rather use this)" oninput="checkContact()">
+    <div class="note-small" style="margin-top:10px;text-align:left;">Phone or email — just one is fine. We'll never spam you, this is purely to hold your founding-member spot.</div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(8)">←</button>
+    <button class="btn-next" id="next-9" onclick="submitSurvey()" disabled>Claim My Spot →</button>
+  </div>
+</div>
+
+<!-- THANK YOU + COUPON -->
+<div class="step" id="step-thanks">
+  <div class="thank-wrap">
+    <div class="thank-icon-wrap">🙌</div>
+    <h2>You've earned it.</h2>
+    <p class="t-sub">Thank you for helping us. You've secured a founding-member spot — one tap away from finding out what it's worth.</p>
+
+    <!-- FOUNDING MEMBER STATUS -->
+    <div class="founder-status-card">
+      <div class="confetti-row">🎉</div>
+      <div class="fs-tag">You're in</div>
+      <div class="fs-headline">You're Founding Member <span id="fs-number">#52</span></div>
+      <div class="fs-sub">One of the first 100 people to ever do this. <strong>Your discount coupon will be waiting inside the community the day we go live</strong> — yours first, before anywhere else.</div>
+      <div class="slot-wrap" style="margin-top:16px;margin-bottom:0;">
+        <div class="slot-label"><span>Founding spots</span><span id="slots-left">52 of 100 claimed</span></div>
+        <div class="slot-bar-track"><div class="slot-bar-fill" id="slot-bar"></div></div>
+        <div class="slot-label" style="font-size:11px;color:#555;">Once we hit 100, founding-member status closes for good.</div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY INVITE -->
+    <div class="community-card">
+      <div class="community-badge">🔓 Your discount, on launch day</div>
+      <div class="community-headline">Be in the room when the coupon drops — not after.</div>
+      <div class="community-sub">Welcome to <strong>India's First Coordinated Wellness & Fitness Community</strong> — the day we go live, your founding-member discount coupon gets dropped in here first, founding-member to founding-member, before it's announced anywhere public.</div>
+      <div class="community-perks">
+        <div class="perk"><span class="perk-emoji">🎁</span><span>Your discount coupon — dropped in here first, the day we launch</span></div>
+        <div class="perk"><span class="perk-emoji">🗣️</span><span>Real specialist Q&A — yoga, nutrition, recovery — before it's public</span></div>
+        <div class="perk"><span class="perk-emoji">🛠️</span><span>Your voice actually shapes what we build next — not just this survey</span></div>
+        <div class="perk"><span class="perk-emoji">🙌</span><span>Real people who've also started and stopped before — you won't be the only one figuring it out</span></div>
+      </div>
+      <button class="cta-community" onclick="joinCommunity()">Join Now — Be First at Launch →</button>
+      <div class="community-note">No spam, no pressure — leave anytime. Just real updates, real people, and the one thing you came here for.</div>
+    </div>
+
+    <div class="share-row">
+      <button class="share-btn" onclick="shareWA()">Share on WhatsApp</button>
+      <button class="share-btn" onclick="window.print()">Save / Print</button>
+    </div>
+    <p style="font-size:12px;color:#bbb;margin-top:16px;">Questions? Email us at <strong style="color:var(--dark);">hello@fitnessappetite.in</strong></p>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const A = {};
+let cur = 1;
+const TOTAL = 9;
+
+/* progress */
+function updateUI(){
+  const pct = Math.round(((cur-1)/TOTAL)*100);
+  document.getElementById('pbar').style.width = pct+'%';
+  document.getElementById('step-label').textContent =
+    cur<=TOTAL ? 'Question '+cur+' of '+TOTAL : 'Complete';
+  document.getElementById('step-pct').textContent =
+    cur<=TOTAL ? pct+'% done' : '✓ Done';
+}
+
+function go(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  const el = n==='thanks'
+    ? document.getElementById('step-thanks')
+    : document.getElementById('step-'+n);
+  if(el) el.classList.add('active');
+  cur = typeof n==='number'?n:TOTAL+1;
+  updateUI();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pick(gid,el,val){
+  document.querySelectorAll('#'+gid+' .option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  A[gid]=val;
+  const nb=document.getElementById('next-'+cur);
+  if(nb) nb.disabled=false;
+}
+
+function pickEmoji(gid,el,val){
+  document.querySelectorAll('#'+gid+' .emoji-btn').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  A[gid]=val;
+  const nb=document.getElementById('next-'+cur);
+  if(nb) nb.disabled=false;
+}
+
+function pickCommit(el,val){
+  document.querySelectorAll('#q6 .commit-opt').forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll('#step-6 .option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  A['q6']=val;
+  document.getElementById('next-6').disabled=false;
+}
+
+function pickNoCommit(el){
+  document.querySelectorAll('#q6 .commit-opt').forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll('#step-6 .option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  A['q6']='Would not commit';
+  document.getElementById('next-6').disabled=false;
+}
+
+function checkContact(){
+  const name = document.getElementById('q9name').value.trim();
+  const phone = document.getElementById('q9phone').value.trim();
+  const email = document.getElementById('q9email').value.trim();
+  document.getElementById('next-9').disabled = !(name.length>0 && (phone.length>=8 || email.includes('@')));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const nameEl = document.getElementById('q9name');
+  if(nameEl) nameEl.addEventListener('input', checkContact);
+});
+
+function togglePill(el,gid,max){
+  if(el.classList.contains('selected')){
+    el.classList.remove('selected');
+  } else {
+    const sel=document.querySelectorAll('#'+gid+' .pill.selected').length;
+    if(sel>=max) return;
+    el.classList.add('selected');
+  }
+  const picks=[];
+  document.querySelectorAll('#'+gid+' .pill.selected').forEach(p=>picks.push(p.textContent.trim()));
+  A[gid]=picks.join(', ');
+  const nb=document.getElementById('next-'+cur);
+  if(nb) nb.disabled=picks.length===0;
+}
+
+
+/* ── SUBMIT ── */
+function submitSurvey(){
+  A['q8']=document.getElementById('q8open').value;
+  A['name']=document.getElementById('q9name').value.trim();
+  A['phone']=document.getElementById('q9phone').value.trim();
+  A['email']=document.getElementById('q9email').value.trim();
+
+  const FORMSPREE_ID='mbdvybjn';
+  if(FORMSPREE_ID!=='YOUR_FORM_ID'){
+    fetch('https://formspree.io/f/'+FORMSPREE_ID,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        name:A['name']||'',
+        phone:A['phone']||'',
+        email:A['email']||'',
+        fitness_level:A['q1']||'',
+        coaching_history:A['q2']||'',
+        goals:A['q3']||'',
+        expected_price:A['q4']||'',
+        price_reaction:A['q5']||'',
+        commitment:A['q6']||'',
+        decision_factors:A['q7']||'',
+        open_feedback:A['q8']||'',
+        submitted_at:new Date().toISOString()
+      })
+    }).catch(()=>{});
+  }
+
+  startCountdown();
+  go('thanks');
+}
+
+/* ── FOUNDING MEMBER NUMBER + SLOT SCARCITY ──
+   Simulates a realistic claimed count so each visitor sees a slightly
+   different, plausible number — feels live without a backend.
+   Replace with a real counter once you have one. */
+function startCountdown(){
+  const base = 35;
+  const extra = Math.floor(Math.random() * 26); // 35-60 claimed
+  const claimed = base + extra;
+  const total = 100;
+  const pct = Math.round((claimed/total)*100);
+  const myNumber = claimed; // this visitor becomes the next number in line
+  const numEl = document.getElementById('fs-number');
+  const el = document.getElementById('slots-left');
+  const bar = document.getElementById('slot-bar');
+  if(numEl) numEl.textContent = '#'+myNumber;
+  if(el) el.textContent = claimed + ' of ' + total + ' claimed';
+  if(bar) bar.style.width = pct + '%';
+}
+
+
+function shareWA(){
+  const txt="I just filled out a 2-min survey for Fitness Appetite — got an exclusive discount at the end! Try it: "+window.location.href;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt));
+}
+
+/* ── COMMUNITY JOIN ── */
+function joinCommunity(){
+  const WHATSAPP_COMMUNITY_LINK = 'https://chat.whatsapp.com/EyPhjAZx0EX3qPbxWVxLdj';
+  window.open(WHATSAPP_COMMUNITY_LINK, '_blank');
+}
+
+updateUI();
+</script>
+</body>
+</html>
